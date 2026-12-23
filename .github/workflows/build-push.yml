@@ -1,0 +1,55 @@
+name: "Build and Push Express App"
+
+on:
+    push:
+      branches: []
+
+jobs:
+    build-push:
+        permissions:
+          contents: write
+          
+        runs-on: ubuntu-latest
+        env:
+            DOCKER_USER: ${{ secrets.DOCKER_USERNAME }}
+            DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+            IMAGE_REPO: express-gitlab
+
+        steps:
+            - name: checkout
+              uses: actions/checkout@v4
+              
+            - name: Get commit sha
+              run: |
+                export SHORT_SHA="${GITHUB_SHA::7}"
+                echo "SHORT_SHA=$SHORT_SHA" >> "$GITHUB_ENV"
+
+            - name: setup docker
+              uses: docker/setup-docker-action@v4
+
+            - name: docker build
+              run: docker build -t ${DOCKER_USER}"/${IMAGE_REPO}:${{ env.SHORT_SHA }}" app/
+
+            - name: docker login
+              run: |
+                echo "$DOCKER_PASSWORD" | docker login --username "$DOCKER_USER" --password-stdin
+
+            - name: docker push
+              run: docker push ${DOCKER_USER}"/${IMAGE_REPO}:${{ env.SHORT_SHA }}"
+          
+            # to trigger argo update image tag with just pushed one 
+            - name: Update image tag
+              run: |
+                # yq already available in runner
+                yq -i '.image.tag = strenv(SHORT_SHA)' argocd/express-app-helmed/values.yaml
+
+            - name: Commit changes
+              run: |
+                git config user.name "github-actions[bot]"
+                git config user.email "9968576+github-actions[bot]@users.noreply.github.com"
+
+                git add argocd/express-app-helmed/values.yaml
+                git commit -m "chore: deploy ${{ env.SHORT_SHA }}"
+
+            - name: Push changes
+              run: git push origin main

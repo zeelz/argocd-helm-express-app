@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: express-app-deployment
+
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: express
+  template:
+    metadata:
+      labels:
+        app: express
+    spec:
+      containers:          
+      - name: express-app
+        image: "{{ .Values.image.name }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+        - protocol: TCP
+          containerPort: {{ .Values.containerPort }}
+        resources:
+          limits:
+            cpu: {{ .Values.resources.cpu }}
+            memory: {{ .Values.resources.memory }}
+          requests:
+            cpu: {{ .Values.resources.cpu }}
+            memory: {{ .Values.resources.memory }}
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: express-app-service
+
+spec:
+  selector:
+    app: express  
+  type: {{ .Values.service.type }}
+  ports:
+  - port: {{ .Values.service.port }}

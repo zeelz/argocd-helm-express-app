@@ -1,0 +1,8 @@
+.env
+.DS_Store*
+build/
+node_modules/
+cert/
+
+ansible/inventory.ini
+terraform/cloud-config.yml
