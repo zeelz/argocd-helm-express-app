@@ -1,7 +1,7 @@
 replicaCount: 2
 image:
   name: "zeelz/express-gitlab"
-  tag: "latest"
+  tag: "24b3b1d"
   pullPolicy: IfNotPresent
 containerPort: 3000
 service:
