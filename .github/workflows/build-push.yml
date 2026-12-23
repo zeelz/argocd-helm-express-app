@@ -6,8 +6,6 @@ on:
 
 jobs:
     build-push:
-        if: false
-        
         permissions:
           contents: write
         runs-on: ubuntu-latest
