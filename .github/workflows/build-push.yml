@@ -2,13 +2,14 @@ name: "Build and Push Express App"
 
 on:
     push:
-      branches: []
+      branches: [main]
 
 jobs:
     build-push:
+        if: false
+        
         permissions:
           contents: write
-          
         runs-on: ubuntu-latest
         env:
             DOCKER_USER: ${{ secrets.DOCKER_USERNAME }}
